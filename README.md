@@ -4,9 +4,9 @@
 
 Sign2Bangla compares two approaches for static Bangla sign alphabet recognition.
 
-## Project Overview
+## Overview
 
-The project focuses on recognizing 37 Bangla sign alphabet classes
+This focuses on recognizing 37 Bangla sign alphabet classes
 using single-hand images.
 
 Two approaches are compared:
