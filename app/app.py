@@ -21,14 +21,16 @@ import pandas as pd
 import streamlit as st
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-PROJECT_DIR = Path.home() / "Sign2Bangla"
-sys.path.insert(0, str(PROJECT_DIR / "src"))
-import landmark_features  # noqa: F401  (the saved model needs norm_xy from this file)
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 
-MODEL_PATH = PROJECT_DIR / "models/svm_final.joblib"
-MANIFEST_PATH = PROJECT_DIR / "dataset/processed/alphabet_manifest_split.csv"
-# optional file with columns: label,name
-NAMES_PATH = PROJECT_DIR / "app/class_names.csv"
+# The saved SVM model needs landmark_features when it is loaded.
+sys.path.insert(0, str(PROJECT_DIR))
+sys.path.insert(0, str(PROJECT_DIR / "src"))
+import landmark_features  # noqa: F401
+
+MODEL_PATH = PROJECT_DIR / "models" / "svm_final.joblib"
+MANIFEST_PATH = PROJECT_DIR / "dataset" / "processed" / "alphabet_manifest_split.csv"
+NAMES_PATH = PROJECT_DIR / "app" / "class_names.csv"
 
 st.set_page_config(page_title="Sign2Bangla demo", layout="wide")
 
@@ -54,17 +56,42 @@ def load_hand_detector():
 
 @st.cache_data
 def load_manifest():
-    return pd.read_csv(MANIFEST_PATH, usecols=["image_path", "signer_id", "label", "split"])
+    if not MANIFEST_PATH.exists():
+        return pd.DataFrame(columns=["image_path", "signer_id", "label", "split"])
+
+    return pd.read_csv(
+        MANIFEST_PATH,
+        usecols=["image_path", "signer_id", "label", "split"]
+    )
 
 
 def reference_photos(label, count=3):
-    # One training photo of this sign from each of up to 3 different training signers
+    # Reference photos are optional; prediction does not depend on them.
     rows = load_manifest()
+
+    if rows.empty:
+        return []
+
     rows = rows[(rows["split"] == "train") & (rows["label"] == int(label))]
     one_per_signer = rows.groupby("signer_id").head(1)
+
+    if one_per_signer.empty:
+        return []
+
     picks = one_per_signer.sample(
-        n=min(count, len(one_per_signer)), random_state=0)
-    return [Image.open(path).convert("RGB") for path in picks["image_path"]]
+        n=min(count, len(one_per_signer)), random_state=0
+    )
+
+    photos = []
+    for path in picks["image_path"]:
+        image_path = Path(path)
+        if image_path.exists():
+            try:
+                photos.append(Image.open(image_path).convert("RGB"))
+            except Exception:
+                continue
+
+    return photos
 
 
 def show_image(container, image, caption=""):
@@ -80,9 +107,15 @@ def show_image(container, image, caption=""):
 
 
 def show_reference_row(container, label, title):
+    photos = reference_photos(label)
+
+    if not photos:
+        return
+
     container.markdown(title)
     columns = container.columns(3)
-    for column, photo in zip(columns, reference_photos(label)):
+
+    for column, photo in zip(columns, photos):
         show_image(column, photo.resize((320, 240)))
 
 
@@ -191,9 +224,16 @@ with st.sidebar:
     mirror = st.checkbox(
         "Mirror the photo (try this if you sign with the other hand)", value=False)
 
+manifest_available = MANIFEST_PATH.exists()
+
+image_sources = ["Upload a photo", "Use the camera"]
+
+if manifest_available:
+    image_sources.append("Random test image (User 09)")
+
 source = st.radio(
     "Image source",
-    ["Upload a photo", "Use the camera", "Random test image (User 09)"],
+    image_sources,
     horizontal=True,
 )
 

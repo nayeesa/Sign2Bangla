@@ -23,12 +23,15 @@ import mediapipe as mp
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-PROJECT_DIR = Path.home() / "Sign2Bangla"
-sys.path.insert(0, str(PROJECT_DIR / "src"))
-import landmark_features  # noqa: F401  (the saved model needs norm_xy from this file)
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 
-MODEL_PATH = PROJECT_DIR / "models/svm_final.joblib"
-NAMES_PATH = PROJECT_DIR / "app/class_names.csv"
+# The saved SVM model needs landmark_features when it is loaded.
+sys.path.insert(0, str(PROJECT_DIR))
+sys.path.insert(0, str(PROJECT_DIR / "src"))
+import landmark_features  # noqa: F401
+
+MODEL_PATH = PROJECT_DIR / "models" / "svm_final.joblib"
+NAMES_PATH = PROJECT_DIR / "app" / "class_names.csv"
 
 # Fonts that can draw Bangla letters. Put your own file at app/bangla_font.ttf if none of these works
 # (for example the free "Noto Sans Bengali" font).
