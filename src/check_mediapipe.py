@@ -3,11 +3,6 @@ check_mediapipe.py
 Runs MediaPipe Hands on a small random sample of images from one split and reports:
   - landmark detection failure rate
   - landmark extraction time (MediaPipe only, image loading excluded)
-  - how closely MediaPipe's landmarks match the landmarks stored in the manifest CSV
-
-Usage (from ~/Sign2Bangla):
-    python src/check_mediapipe.py                 # 200 validation images
-    python src/check_mediapipe.py --n 50
 """
 
 import argparse
