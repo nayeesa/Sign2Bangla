@@ -1,0 +1,16 @@
+Metric,Original MobileNet,Fine-tuned MobileNet,MediaPipe + SVM
+Test accuracy (all test images),56.92%,61.16%,75.08%
+Test accuracy (hand detected only),not applicable,not applicable,75.08%
+Test macro-F1,0.5533,0.5854,0.7330 (detected only)
+Validation accuracy,48.54%,58.16%,73.38% (failure-aware)
+Test MediaPipe detection failure rate,not applicable,not applicable,0.00%
+Model/checkpoint size (KB),6209,6213,4478
+Full SVM footprint incl. MediaPipe assets (KB),not applicable,not applicable,12114
+"Image preprocessing/loading (ms, Mac)",5.1,5.1,2.8
+"MediaPipe landmark extraction (ms, Mac)",-,-,22.9
+"Model prediction (ms, Mac)",8.4,remeasure on Mac,2.2
+"Total per-image time (ms, Mac; excludes startup)",13.5,remeasure on Mac,27.9
+Original augmented MobileNet training (Mac),32.3 min,not applicable,not applicable
+SVM classifier training (original Mac run),not applicable,not applicable,3.8 s (previous measurement)
+MediaPipe training-split extraction (summed per-image times),not applicable,not applicable,11.6 min
+Fine-tuning time (Colab; separate machine),not applicable,16.1 min,not applicable

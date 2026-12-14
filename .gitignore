@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Datasets and large files
+*.zip
+*.pth
+*.pt
+*.joblib
+*.h5
+*.hdf5
+images/
+dataset/
+data/
+landmarks_colab.csv
+colab_manifest.csv
+
+# Secrets
+.env
+*token*
+*secret*
+
+# Temporary files
+.ipynb_checkpoints/
+.DS_Store
